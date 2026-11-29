@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError.js';
 import { accountsRepository } from '../repositories/accounts.repository.js';
+import { transactionsRepository } from '../repositories/transactions.repository.js';
 
 function getOwned(userId, id) {
   const account = accountsRepository.findById(userId, id);
@@ -48,5 +49,11 @@ export function updateAccount(userId, id, data) {
 
 export function deleteAccount(userId, id) {
   getOwned(userId, id);
+
+  const used = transactionsRepository.countByAccount(userId, id);
+  if (used > 0) {
+    throw ApiError.conflict(`Счёт используется в операциях: ${used}. Перенесите их или отправьте счёт в архив`);
+  }
+
   accountsRepository.remove(userId, id);
 }

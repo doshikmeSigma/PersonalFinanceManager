@@ -1,5 +1,6 @@
 import { ApiError } from '../utils/ApiError.js';
 import { categoriesRepository } from '../repositories/categories.repository.js';
+import { transactionsRepository } from '../repositories/transactions.repository.js';
 
 function getOwned(userId, id) {
   const category = categoriesRepository.findById(userId, id);
@@ -43,5 +44,11 @@ export function updateCategory(userId, id, data) {
 
 export function deleteCategory(userId, id) {
   getOwned(userId, id);
+
+  const used = transactionsRepository.countByCategory(userId, id);
+  if (used > 0) {
+    throw ApiError.conflict(`Категория используется в операциях: ${used}. Сначала перенесите их`);
+  }
+
   categoriesRepository.remove(userId, id);
 }
