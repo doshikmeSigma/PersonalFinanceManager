@@ -28,7 +28,7 @@
 
 ## Этап 4. Операции
 
-- [ ] T015 Миграция transactions с индексами (FR-005, NFR-004)
+- [x] T015 Миграция transactions с индексами (FR-005, NFR-004)
 - [ ] T016 GET /transactions: фильтры, сортировка, пагинация (FR-006, FR-007)
 - [ ] T017 POST /transactions (FR-008, BR-001)
 - [ ] T018 PATCH и DELETE /transactions/:id (FR-008)
