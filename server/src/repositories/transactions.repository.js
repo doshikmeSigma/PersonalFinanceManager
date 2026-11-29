@@ -1,0 +1,89 @@
+import { db } from '../db/index.js';
+
+const selectColumns = `
+  t.id, t.account_id, t.target_account_id, t.category_id,
+  t.type, t.amount, t.currency, t.date, t.title, t.comment,
+  t.created_at, t.updated_at,
+  c.name AS category_name, c.color AS category_color,
+  a.name AS account_name,
+  ta.name AS target_account_name
+`;
+
+const fromClause = `
+  FROM transactions t
+  LEFT JOIN categories c ON c.id = t.category_id
+  LEFT JOIN accounts a ON a.id = t.account_id
+  LEFT JOIN accounts ta ON ta.id = t.target_account_id
+`;
+
+function mapRow(row) {
+  return {
+    id: row.id,
+    date: row.date,
+    type: row.type,
+    amount: row.amount,
+    currency: row.currency,
+    title: row.title,
+    comment: row.comment,
+    category: row.category_id
+      ? { id: row.category_id, name: row.category_name, color: row.category_color }
+      : null,
+    account: { id: row.account_id, name: row.account_name },
+    target_account: row.target_account_id
+      ? { id: row.target_account_id, name: row.target_account_name }
+      : null,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
+function buildFilters(userId, filters) {
+  const conditions = ['t.user_id = ?'];
+  const params = [userId];
+
+  if (filters.from) {
+    conditions.push('t.date >= ?');
+    params.push(filters.from);
+  }
+  if (filters.to) {
+    conditions.push('t.date <= ?');
+    params.push(filters.to);
+  }
+  if (filters.type) {
+    conditions.push('t.type = ?');
+    params.push(filters.type);
+  }
+  if (filters.category_id) {
+    conditions.push('t.category_id = ?');
+    params.push(filters.category_id);
+  }
+  if (filters.account_id) {
+    conditions.push('(t.account_id = ? OR t.target_account_id = ?)');
+    params.push(filters.account_id, filters.account_id);
+  }
+  if (filters.q) {
+    const escaped = filters.q.replace(/[\\%_]/g, (char) => `\\${char}`);
+    const like = `%${escaped}%`;
+    conditions.push(
+      "(t.title LIKE ? ESCAPE '\\' OR t.comment LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR printf('%.2f', t.amount / 100.0) LIKE ? ESCAPE '\\')"
+    );
+    params.push(like, like, like, like);
+  }
+
+  return { where: `WHERE ${conditions.join(' AND ')}`, params };
+}
+
+function list(userId, filters) {
+  const { where, params } = buildFilters(userId, filters);
+  const offset = (filters.page - 1) * filters.limit;
+
+  const items = db
+    .prepare(`SELECT ${selectColumns} ${fromClause} ${where} ORDER BY t.date DESC, t.id DESC LIMIT ? OFFSET ?`)
+    .all(...params, filters.limit, offset);
+
+  const total = db.prepare(`SELECT COUNT(*) AS total ${fromClause} ${where}`).get(...params).total;
+
+  return { items: items.map(mapRow), total };
+}
+
+export const transactionsRepository = { list };

@@ -4,6 +4,7 @@ import { authRouter } from './auth.routes.js';
 import { categoriesRouter } from './categories.routes.js';
 import { accountsRouter } from './accounts.routes.js';
 import { settingsRouter } from './settings.routes.js';
+import { transactionsRouter } from './transactions.routes.js';
 
 export const apiRouter = Router();
 
@@ -12,3 +13,4 @@ apiRouter.use('/auth', authRouter);
 apiRouter.use('/categories', categoriesRouter);
 apiRouter.use('/accounts', accountsRouter);
 apiRouter.use('/settings', settingsRouter);
+apiRouter.use('/transactions', transactionsRouter);
