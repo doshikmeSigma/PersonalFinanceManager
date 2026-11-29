@@ -6,6 +6,7 @@ import { accountsRouter } from './accounts.routes.js';
 import { settingsRouter } from './settings.routes.js';
 import { transactionsRouter } from './transactions.routes.js';
 import { transfersRouter } from './transfers.routes.js';
+import { budgetsRouter } from './budgets.routes.js';
 
 export const apiRouter = Router();
 
@@ -16,3 +17,4 @@ apiRouter.use('/accounts', accountsRouter);
 apiRouter.use('/settings', settingsRouter);
 apiRouter.use('/transactions', transactionsRouter);
 apiRouter.use('/transfers', transfersRouter);
+apiRouter.use('/budgets', budgetsRouter);
