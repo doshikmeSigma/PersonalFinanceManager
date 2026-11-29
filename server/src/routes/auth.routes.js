@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { registerSchema, loginSchema } from '../validation/auth.schema.js';
 import { register, login } from '../services/auth.service.js';
@@ -23,3 +24,7 @@ authRouter.post(
     res.json({ data: result });
   })
 );
+
+authRouter.get('/me', requireAuth, (req, res) => {
+  res.json({ data: req.user });
+});

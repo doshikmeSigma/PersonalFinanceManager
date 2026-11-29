@@ -17,7 +17,7 @@
 - [x] T007 Схемы валидации и хеширование паролей (NFR-003)
 - [x] T008 POST /auth/register (US-01)
 - [x] T009 POST /auth/login и выдача JWT (FR-016)
-- [ ] T010 Middleware requireAuth и GET /auth/me (FR-020, BR-011)
+- [x] T010 Middleware requireAuth и GET /auth/me (FR-020, BR-011)
 
 ## Этап 3. Справочники
 
