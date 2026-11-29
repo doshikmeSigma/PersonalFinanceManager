@@ -124,3 +124,15 @@
 2. Поддерживаемые форматы экспорта:
    - CSV;
 3. Экспорт должен использоваться для внешнего анализа данных.
+
+---
+
+## Разработка
+
+Проект ведётся по Spec-Driven Development. Артефакты в `specs/`:
+- `specs/memory/constitution.md` — принципы проекта
+- `specs/001-finance-tracker/spec.md` — требования и критерии приёмки
+- `specs/001-finance-tracker/plan.md` — технический план
+- `specs/001-finance-tracker/data-model.md` — модель данных
+- `specs/001-finance-tracker/contracts/api.md` — контракт API
+- `specs/001-finance-tracker/tasks.md` — задачи, одна задача = один коммит
