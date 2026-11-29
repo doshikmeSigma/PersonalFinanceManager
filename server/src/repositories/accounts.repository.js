@@ -1,28 +1,45 @@
 import { db } from '../db/index.js';
 
-const columns = 'id, user_id, name, currency, kind, initial_balance, archived, created_at, updated_at';
+const balanceExpression = `
+  a.initial_balance + COALESCE((
+    SELECT SUM(
+      CASE
+        WHEN t.account_id = a.id AND t.type = 'income' THEN t.amount
+        WHEN t.account_id = a.id AND t.type = 'expense' THEN -t.amount
+        WHEN t.account_id = a.id AND t.type = 'transfer' THEN -t.amount
+        WHEN t.target_account_id = a.id AND t.type = 'transfer' THEN t.amount
+        ELSE 0
+      END
+    )
+    FROM transactions t
+    WHERE t.user_id = a.user_id AND (t.account_id = a.id OR t.target_account_id = a.id)
+  ), 0)
+`;
+
+const columns = `
+  a.id, a.user_id, a.name, a.currency, a.kind, a.initial_balance, a.archived,
+  a.created_at, a.updated_at, ${balanceExpression} AS balance
+`;
 
 function mapRow(row) {
   if (!row) {
     return row;
   }
-  return {
-    ...row,
-    archived: Boolean(row.archived),
-    balance: row.initial_balance,
-  };
+  return { ...row, archived: Boolean(row.archived) };
 }
 
 function list(userId, includeArchived) {
   const sql = includeArchived
-    ? `SELECT ${columns} FROM accounts WHERE user_id = ? ORDER BY archived, name`
-    : `SELECT ${columns} FROM accounts WHERE user_id = ? AND archived = 0 ORDER BY name`;
+    ? `SELECT ${columns} FROM accounts a WHERE a.user_id = ? ORDER BY a.archived, a.name`
+    : `SELECT ${columns} FROM accounts a WHERE a.user_id = ? AND a.archived = 0 ORDER BY a.name`;
 
   return db.prepare(sql).all(userId).map(mapRow);
 }
 
 function findById(userId, id) {
-  return mapRow(db.prepare(`SELECT ${columns} FROM accounts WHERE user_id = ? AND id = ?`).get(userId, id));
+  return mapRow(
+    db.prepare(`SELECT ${columns} FROM accounts a WHERE a.user_id = ? AND a.id = ?`).get(userId, id)
+  );
 }
 
 function create(userId, { name, currency, kind, initial_balance }) {

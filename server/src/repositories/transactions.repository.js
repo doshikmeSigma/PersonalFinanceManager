@@ -145,4 +145,34 @@ function countByAccount(userId, accountId) {
     .get(userId, accountId, accountId).total;
 }
 
-export const transactionsRepository = { list, findById, create, update, remove, countByCategory, countByAccount };
+function createTransfer(userId, data) {
+  const result = db
+    .prepare(
+      `INSERT INTO transactions
+        (user_id, account_id, target_account_id, category_id, type, amount, currency, date, title, comment)
+       VALUES (?, ?, ?, NULL, 'transfer', ?, ?, ?, ?, ?)`
+    )
+    .run(
+      userId,
+      data.account_id,
+      data.target_account_id,
+      data.amount,
+      data.currency,
+      data.date,
+      data.title,
+      data.comment ?? null
+    );
+
+  return findById(userId, Number(result.lastInsertRowid));
+}
+
+export const transactionsRepository = {
+  list,
+  findById,
+  create,
+  createTransfer,
+  update,
+  remove,
+  countByCategory,
+  countByAccount,
+};
