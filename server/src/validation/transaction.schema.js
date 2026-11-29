@@ -23,3 +23,15 @@ export const createTransactionSchema = z.object({
   title: z.string().trim().max(80).default(''),
   comment: z.string().trim().max(500).optional(),
 });
+
+export const updateTransactionSchema = z
+  .object({
+    date: date.optional(),
+    type: z.enum(['income', 'expense']).optional(),
+    amount: positiveId.safe('Сумма слишком велика').optional(),
+    account_id: positiveId.optional(),
+    category_id: positiveId.optional(),
+    title: z.string().trim().max(80).optional(),
+    comment: z.string().trim().max(500).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, { message: 'Нет полей для обновления' });
