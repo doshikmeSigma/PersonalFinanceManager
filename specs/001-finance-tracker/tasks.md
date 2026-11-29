@@ -30,7 +30,7 @@
 
 - [x] T015 Миграция transactions с индексами (FR-005, NFR-004)
 - [x] T016 GET /transactions: фильтры, сортировка, пагинация (FR-006, FR-007)
-- [ ] T017 POST /transactions (FR-008, BR-001)
+- [x] T017 POST /transactions (FR-008, BR-001)
 - [ ] T018 PATCH и DELETE /transactions/:id (FR-008)
 - [ ] T019 POST /transfers и исключение из агрегатов (FR-025, BR-003)
 - [ ] T020 Поиск q по названию, сумме, категории, комментарию (FR-023)

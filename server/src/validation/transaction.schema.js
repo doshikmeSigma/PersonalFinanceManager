@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Дата в формате YYYY-MM-DD');
+const positiveId = z.number().int().positive();
 
 export const listTransactionsQuerySchema = z.object({
   from: date.optional(),
@@ -11,4 +12,14 @@ export const listTransactionsQuerySchema = z.object({
   q: z.string().trim().min(1).max(100).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const createTransactionSchema = z.object({
+  date,
+  type: z.enum(['income', 'expense']),
+  amount: positiveId.safe('Сумма слишком велика'),
+  account_id: positiveId,
+  category_id: positiveId,
+  title: z.string().trim().max(80).default(''),
+  comment: z.string().trim().max(500).optional(),
 });

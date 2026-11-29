@@ -86,4 +86,34 @@ function list(userId, filters) {
   return { items: items.map(mapRow), total };
 }
 
-export const transactionsRepository = { list };
+function findById(userId, id) {
+  const row = db
+    .prepare(`SELECT ${selectColumns} ${fromClause} WHERE t.user_id = ? AND t.id = ?`)
+    .get(userId, id);
+
+  return row ? mapRow(row) : undefined;
+}
+
+function create(userId, data) {
+  const result = db
+    .prepare(
+      `INSERT INTO transactions
+        (user_id, account_id, category_id, type, amount, currency, date, title, comment)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      userId,
+      data.account_id,
+      data.category_id,
+      data.type,
+      data.amount,
+      data.currency,
+      data.date,
+      data.title,
+      data.comment ?? null
+    );
+
+  return findById(userId, Number(result.lastInsertRowid));
+}
+
+export const transactionsRepository = { list, findById, create };
