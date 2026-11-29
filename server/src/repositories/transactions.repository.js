@@ -62,10 +62,10 @@ function buildFilters(userId, filters) {
     params.push(filters.account_id, filters.account_id);
   }
   if (filters.q) {
-    const escaped = filters.q.replace(/[\\%_]/g, (char) => `\\${char}`);
+    const escaped = filters.q.toLowerCase().replace(/[\\%_]/g, (char) => `\\${char}`);
     const like = `%${escaped}%`;
     conditions.push(
-      "(t.title LIKE ? ESCAPE '\\' OR t.comment LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR printf('%.2f', t.amount / 100.0) LIKE ? ESCAPE '\\')"
+      "(utf8_lower(t.title) LIKE ? ESCAPE '\\' OR utf8_lower(t.comment) LIKE ? ESCAPE '\\' OR utf8_lower(c.name) LIKE ? ESCAPE '\\' OR printf('%.2f', t.amount / 100.0) LIKE ? ESCAPE '\\')"
     );
     params.push(like, like, like, like);
   }
