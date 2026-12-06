@@ -10,6 +10,7 @@
     "dev:client": "npm run dev --workspace client",
     "start:server": "npm run start --workspace server",
     "build": "npm run build --workspace client",
+    "preview": "concurrently -n server,client -c blue,green \"npm:start:server\" \"npm run preview --workspace client\"",
     "migrate": "npm run migrate --workspace server",
     "seed": "npm run seed --workspace server"
   },
