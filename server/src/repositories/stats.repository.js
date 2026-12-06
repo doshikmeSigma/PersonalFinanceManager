@@ -19,9 +19,7 @@ function byCategory(userId, currency, from, to) {
   return db
     .prepare(
       `SELECT
-        t.category_id,
-        c.name,
-        c.color,
+        t.category_id, c.name, c.color,
         CAST(ROUND(SUM(t.amount * ${rate})) AS INTEGER) AS amount
        FROM transactions t
        JOIN categories c ON c.id = t.category_id
@@ -47,4 +45,18 @@ function byPeriod(userId, currency, from, to, format) {
     .all(format, currency, currency, userId, from, to);
 }
 
-export const statsRepository = { totals, byCategory, byPeriod };
+function monthlyExpenses(userId, currency, from, to) {
+  return db
+    .prepare(
+      `SELECT
+        t.category_id, c.name, strftime('%Y-%m', t.date) AS period,
+        CAST(ROUND(SUM(t.amount * ${rate})) AS INTEGER) AS amount
+       FROM transactions t
+       JOIN categories c ON c.id = t.category_id
+       WHERE t.user_id = ? AND t.type = 'expense' AND t.date >= ? AND t.date <= ?
+       GROUP BY t.category_id, period`
+    )
+    .all(currency, userId, from, to);
+}
+
+export const statsRepository = { totals, byCategory, byPeriod, monthlyExpenses };
