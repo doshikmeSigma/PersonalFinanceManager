@@ -36,19 +36,36 @@ async function request(method, path, body) {
     payload = JSON.stringify(body);
   }
 
-  const response = await fetch(BASE + path, { method: method, headers: headers, body: payload });
+  let response;
+  try {
+    response = await fetch(BASE + path, { method: method, headers: headers, body: payload });
+  } catch (error) {
+    throw apiError(0, { message: 'Сервер недоступен. Проверьте, что API запущен' });
+  }
 
   if (response.status === 204) {
     return null;
   }
 
-  const json = await response.json();
+  const text = await response.text();
+  let json = null;
+  if (text) {
+    try {
+      json = JSON.parse(text);
+    } catch (error) {
+      json = null;
+    }
+  }
 
   if (!response.ok) {
     if (response.status === 401) {
       setToken(null);
     }
-    throw apiError(response.status, json.error);
+    throw apiError(response.status, (json && json.error) || { message: 'Сервер вернул ошибку ' + response.status });
+  }
+
+  if (!json || json.data === undefined) {
+    throw apiError(response.status, { message: 'Некорректный ответ сервера' });
   }
 
   return json.data;
