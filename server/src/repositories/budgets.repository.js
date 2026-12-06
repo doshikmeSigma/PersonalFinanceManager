@@ -1,22 +1,37 @@
 import { db } from '../db/index.js';
 
+const rateExpression = 'fx_rate(t.currency, b.currency, t.date)';
+
 const spentExpression = `
   COALESCE((
-    SELECT SUM(t.amount)
+    SELECT CAST(ROUND(SUM(t.amount * ${rateExpression})) AS INTEGER)
     FROM transactions t
     WHERE t.user_id = b.user_id
       AND t.type = 'expense'
-      AND t.currency = b.currency
       AND t.date >= b.period || '-01'
       AND t.date < date(b.period || '-01', '+1 month')
       AND (b.category_id IS NULL OR t.category_id = b.category_id)
   ), 0)
 `;
 
+const unconvertedExpression = `
+  COALESCE((
+    SELECT SUM(t.amount)
+    FROM transactions t
+    WHERE t.user_id = b.user_id
+      AND t.type = 'expense'
+      AND t.date >= b.period || '-01'
+      AND t.date < date(b.period || '-01', '+1 month')
+      AND (b.category_id IS NULL OR t.category_id = b.category_id)
+      AND ${rateExpression} IS NULL
+  ), 0)
+`;
+
 const columns = `
   b.id, b.category_id, b.period, b.limit_amount, b.currency, b.created_at, b.updated_at,
   c.name AS category_name, c.color AS category_color,
-  ${spentExpression} AS spent_amount
+  ${spentExpression} AS spent_amount,
+  ${unconvertedExpression} AS unconverted_amount
 `;
 
 const fromClause = 'FROM budgets b LEFT JOIN categories c ON c.id = b.category_id';
@@ -30,6 +45,7 @@ function mapRow(row) {
     period: row.period,
     limit_amount: row.limit_amount,
     spent_amount: row.spent_amount,
+    unconverted_amount: row.unconverted_amount,
     currency: row.currency,
     category: row.category_id
       ? { id: row.category_id, name: row.category_name, color: row.category_color }
