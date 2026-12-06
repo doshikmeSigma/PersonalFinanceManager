@@ -137,3 +137,36 @@ button:disabled { opacity: 0.6; cursor: default; }
 .chart-box { position: relative; height: 260px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 td, th { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+
+html, body { max-width: 100%; }
+
+input, select, textarea, button { min-width: 0; max-width: 100%; }
+
+img, canvas { max-width: 100%; }
+
+.grid > * { min-width: 0; }
+
+.card { overflow-wrap: anywhere; }
+
+.row > * { flex: 1 1 140px; min-width: 0; }
+
+.row > button { flex: 0 0 auto; }
+
+.spread { flex-wrap: wrap; }
+
+.spread > * { min-width: 0; }
+
+.list li { overflow-wrap: anywhere; }
+
+table { table-layout: fixed; }
+
+td, th { overflow-wrap: anywhere; }
+
+.toasts { max-width: calc(100% - 24px); }
+
+@media (max-width: 400px) {
+  .header-title { font-size: 15px; }
+  button.small { padding: 4px 6px; font-size: 12px; }
+  .big { font-size: 19px; }
+  .card { padding: 12px; }
+}
