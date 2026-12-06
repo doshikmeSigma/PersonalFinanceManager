@@ -9,6 +9,10 @@ import { transfersRouter } from './transfers.routes.js';
 import { budgetsRouter } from './budgets.routes.js';
 import { fxRouter } from './fx.routes.js';
 import { statsRouter } from './stats.routes.js';
+import { importRouter } from './import.routes.js';
+import { exportRouter } from './export.routes.js';
+import { reportsRouter } from './reports.routes.js';
+import { recurringRouter } from './recurring.routes.js';
 
 export const apiRouter = Router();
 
@@ -22,3 +26,7 @@ apiRouter.use('/transfers', transfersRouter);
 apiRouter.use('/budgets', budgetsRouter);
 apiRouter.use('/fx', fxRouter);
 apiRouter.use('/stats', statsRouter);
+apiRouter.use('/import', importRouter);
+apiRouter.use('/export', exportRouter);
+apiRouter.use('/reports', reportsRouter);
+apiRouter.use('/recurring', recurringRouter);
