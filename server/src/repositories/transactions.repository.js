@@ -166,8 +166,39 @@ function createTransfer(userId, data) {
   return findById(userId, Number(result.lastInsertRowid));
 }
 
+function existsDuplicate(userId, data) {
+  const row = db
+    .prepare(
+      `SELECT id FROM transactions
+       WHERE user_id = ? AND date = ? AND type = ? AND amount = ? AND currency = ?
+         AND account_id = ? AND category_id IS ? AND title = ?`
+    )
+    .get(
+      userId,
+      data.date,
+      data.type,
+      data.amount,
+      data.currency,
+      data.account_id,
+      data.category_id,
+      data.title
+    );
+
+  return Boolean(row);
+}
+
+function listForExport(userId, filters) {
+  const { where, params } = buildFilters(userId, filters);
+
+  return db
+    .prepare(`SELECT ${selectColumns} ${fromClause} ${where} ORDER BY t.date DESC, t.id DESC`)
+    .all(...params)
+    .map(mapRow);
+}
+
 export const transactionsRepository = {
   list,
+  listForExport,
   findById,
   create,
   createTransfer,
@@ -175,4 +206,5 @@ export const transactionsRepository = {
   remove,
   countByCategory,
   countByAccount,
+  existsDuplicate,
 };
